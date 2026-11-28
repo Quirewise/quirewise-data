@@ -1,0 +1,11 @@
+/build/
+/.tmp/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.dll
+__pycache__/
