@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseData VERSION 0.8.0 LANGUAGES C)
+project(QuirewiseData VERSION 0.9.0 LANGUAGES C)
 
 # Data provider. The v0.3 data codec is absorbed into src/v03 and compiled
 # under the qwdata_* namespace; the XML helpers no longer collide with core.
