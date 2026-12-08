@@ -50,7 +50,7 @@ jobs:
             rm -rf "$dest"
             return 0
           }
-          for repo in quirewise-charset quirewise-jbig2 quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-png quirewise-jp2 quirewise-types quirewise-deflate quirewise-lzma quirewise-core quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
+          for repo in quirewise-crypto quirewise-charset quirewise-jbig2 quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-png quirewise-jp2 quirewise-types quirewise-deflate quirewise-lzma quirewise-core quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
             clone "$repo"
           done
 
@@ -66,6 +66,7 @@ jobs:
             -DQUIREWISE_PNG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-png" \
             -DQUIREWISE_JP2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jp2" \
             -DQUIREWISE_CHARSET_SOURCE_DIR="$PWD/workspace/libraries/quirewise-charset" \
+            -DQUIREWISE_CRYPTO_SOURCE_DIR="$PWD/workspace/libraries/quirewise-crypto" \
             -DQUIREWISE_TYPES_SOURCE_DIR="$PWD/workspace/libraries/quirewise-types" \
             -DQUIREWISE_DEFLATE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-deflate" \
             -DQUIREWISE_LZMA_SOURCE_DIR="$PWD/workspace/libraries/quirewise-lzma" \
