@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_DATA_WRITER_REGISTRY_INTERNAL_H
 #define QUIREWISE_DATA_WRITER_REGISTRY_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "page_document.h"
 #include "architecture_metadata.h"
 #include "audio_document.h"
@@ -223,7 +223,7 @@ extern const QwPageStreamWriterDescriptor qwdata_generic_stream_writer_dds;
 extern const QwPageStreamWriterDescriptor qwdata_generic_stream_writer_tiff;
 
 const QwWriterDescriptor *qwdata_generic_writer_find(QwOutputFormat output_format,
-                                         QwBaseDocumentKind document_kind);
+                                         QwDocumentKind document_kind);
 const QwWriterDescriptor *qwdata_generic_writer_find_media(QwOutputFormat output_format,
                                                QwMediaKind media_kind);
 int qwdata_generic_write_layout_document_to_format(const QwLayoutDocument *document,
@@ -283,7 +283,7 @@ size_t qwdata_generic_writer_registry_count(void);
 const QwWriterDescriptor *qwdata_generic_writer_registry_at(size_t index);
 int qwdata_generic_writer_registry_validate(char *error, size_t error_capacity);
 int qwdata_generic_writer_validate_page_count(QwOutputFormat output_format,
-                                  QwBaseDocumentKind document_kind,
+                                  QwDocumentKind document_kind,
                                   size_t page_count,
                                   char *note,
                                   size_t note_capacity);

@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_DATA_DATA_H
 #define QUIREWISE_DATA_DATA_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <stddef.h>
 

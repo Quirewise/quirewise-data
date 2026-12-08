@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_DATA_AUDIO_DOCUMENT_INTERNAL_H
 #define QUIREWISE_DATA_AUDIO_DOCUMENT_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 typedef struct QwAudioTag {
     const char *name;

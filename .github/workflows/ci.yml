@@ -50,7 +50,7 @@ jobs:
             rm -rf "$dest"
             return 0
           }
-          for repo in quirewise-core quirewise-base quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
+          for repo in quirewise-types quirewise-core quirewise-base quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
             clone "$repo"
           done
 
@@ -59,6 +59,7 @@ jobs:
           cmake -S "workspace/libraries/quirewise-data" -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DQUIREWISE_CORE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-core" \
+            -DQUIREWISE_TYPES_SOURCE_DIR="$PWD/workspace/libraries/quirewise-types" \
             -DQUIREWISE_BASE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-base" \
             -DQUIREWISE_TXT_SOURCE_DIR="$PWD/workspace/libraries/quirewise-txt" \
             -DQUIREWISE_PDF_SOURCE_DIR="$PWD/workspace/libraries/quirewise-pdf" \

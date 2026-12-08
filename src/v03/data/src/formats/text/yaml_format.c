@@ -1,6 +1,6 @@
 #include "../../core/data_document.h"
 #include "data_parser_internal.h"
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 
 #ifndef QUIREWISE_DATA_STANDALONE_DATA_PARSER
 #include "../../core/format_registry.h"

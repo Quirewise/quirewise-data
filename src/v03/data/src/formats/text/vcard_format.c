@@ -5,7 +5,7 @@
 #include "../../core/format_registry.h"
 #include "../../core/writer_registry.h"
 #else
-#include "quirewise/base/status.h"
+#include "quirewise/types/status.h"
 #endif
 
 #include <stdint.h>

@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_DATA_SPREADSHEET_DOCUMENT_INTERNAL_H
 #define QUIREWISE_DATA_SPREADSHEET_DOCUMENT_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 typedef enum QwSpreadsheetValueKind {
     QW_SPREADSHEET_VALUE_EMPTY = 0,
