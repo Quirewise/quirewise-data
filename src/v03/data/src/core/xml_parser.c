@@ -1,5 +1,5 @@
 #include "xml_parser.h"
-#include <quirewise/base/charset.h>
+#include "quirewise/charset/charset.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -3781,7 +3781,7 @@ static int qwx_convert_to_utf8(QwXmlParser *parser, const uint8_t *data,
                                size_t size, const QwXmlEncoding *encoding)
 {
     const char *source_encoding = encoding->charset_name;
-    QwBaseCharsetStatus status;
+    QwStatus status;
     size_t output_size = 0u;
     size_t converted_size = 0u;
     uint8_t *output;
@@ -3796,21 +3796,21 @@ static int qwx_convert_to_utf8(QwXmlParser *parser, const uint8_t *data,
         return qwx_fail(parser, QW_XML_ERROR_RESOURCE_LIMIT,
                         "Encoded XML input is too large for conversion");
     }
-    status = qwbase_charset_convert(source_encoding, "UTF-8", data, size,
+    status = qwcharset_convert(source_encoding, "UTF-8", data, size,
                                 NULL, 0u, &output_size);
-    if (status == QWBASE_CHARSET_ERR_RESOURCE_LIMIT || output_size == SIZE_MAX) {
+    if (status == QW_STATUS_ERR_RESOURCE_LIMIT || output_size == SIZE_MAX) {
         return qwx_fail(parser, QW_XML_ERROR_RESOURCE_LIMIT,
                         "Encoded XML input is too large for conversion");
     }
-    if (status != QWBASE_CHARSET_OK) {
+    if (status != QW_STATUS_OK) {
         return qwx_fail(parser, QW_XML_ERROR_ENCODING,
                         "XML encoding is unsupported or contains invalid bytes");
     }
     output = (uint8_t *)qwx_allocate(parser, output_size + 1u);
     if (!output) return 0;
-    status = qwbase_charset_convert(source_encoding, "UTF-8", data, size,
+    status = qwcharset_convert(source_encoding, "UTF-8", data, size,
                                 output, output_size, &converted_size);
-    if (status != QWBASE_CHARSET_OK || converted_size != output_size) {
+    if (status != QW_STATUS_OK || converted_size != output_size) {
         qwx_release(parser, output, output_size + 1u);
         return qwx_fail(parser, QW_XML_ERROR_ENCODING,
                         "XML encoding conversion failed");
