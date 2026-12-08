@@ -50,7 +50,7 @@ jobs:
             rm -rf "$dest"
             return 0
           }
-          for repo in quirewise-types quirewise-deflate quirewise-lzma quirewise-core quirewise-base quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
+          for repo in quirewise-jbig2 quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-png quirewise-jp2 quirewise-types quirewise-deflate quirewise-lzma quirewise-core quirewise-base quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
             clone "$repo"
           done
 
