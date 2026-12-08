@@ -59,6 +59,12 @@ jobs:
           cmake -S "workspace/libraries/quirewise-data" -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DQUIREWISE_CORE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-core" \
+            -DQUIREWISE_JBIG2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jbig2" \
+            -DQUIREWISE_CCITT_SOURCE_DIR="$PWD/workspace/libraries/quirewise-ccitt" \
+            -DQUIREWISE_JPEG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jpeg" \
+            -DQUIREWISE_BZIP2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-bzip2" \
+            -DQUIREWISE_PNG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-png" \
+            -DQUIREWISE_JP2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jp2" \
             -DQUIREWISE_TYPES_SOURCE_DIR="$PWD/workspace/libraries/quirewise-types" \
             -DQUIREWISE_DEFLATE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-deflate" \
             -DQUIREWISE_LZMA_SOURCE_DIR="$PWD/workspace/libraries/quirewise-lzma" \
