@@ -344,7 +344,7 @@ const QwProvider *quirewise_data_provider(void) {
     return &qw_data_provider_descriptor;
 }
 
-int quirewise_data_register(QwError *error) {
+QwStatus quirewise_data_register(QwError *error) {
     size_t i;
     int status = qw_registry_register(&qw_data_provider_descriptor, error);
     if (status != QW_STATUS_OK) {
