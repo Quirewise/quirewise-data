@@ -250,5 +250,8 @@ QW_DATA_LOCAL int qwx_normalize_tokenized_attribute(QwXmlParser *parser, char **
 QW_DATA_LOCAL int qwx_parse_processing_instruction(QwXmlParser *parser, int preserve);
 QW_DATA_LOCAL int qwx_read_dtd_literal(QwXmlParser *parser, int public_identifier, char **out_value);
 QW_DATA_LOCAL void *qwx_reallocate(QwXmlParser *parser, void *memory, size_t old_size, size_t new_size);
+QW_DATA_LOCAL int qwx_parse_entity_declaration(QwXmlParser *parser);
+QW_DATA_LOCAL int qwx_parse_parameter_entity_reference(QwXmlParser *parser);
+QW_DATA_LOCAL int qwx_skip_dtd_literal(QwXmlParser *parser, int public_identifier);
 
 #endif /* XML_PARSER_PRIVATE_H */
