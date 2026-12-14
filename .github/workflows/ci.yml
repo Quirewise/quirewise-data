@@ -88,4 +88,4 @@ jobs:
         run: cmake --build build
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --no-tests=error --test-dir build --output-on-failure
