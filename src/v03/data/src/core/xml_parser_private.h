@@ -253,5 +253,8 @@ QW_DATA_LOCAL void *qwx_reallocate(QwXmlParser *parser, void *memory, size_t old
 QW_DATA_LOCAL int qwx_parse_entity_declaration(QwXmlParser *parser);
 QW_DATA_LOCAL int qwx_parse_parameter_entity_reference(QwXmlParser *parser);
 QW_DATA_LOCAL int qwx_skip_dtd_literal(QwXmlParser *parser, int public_identifier);
+QW_DATA_LOCAL int qwx_dtd_fragment_append(QwXmlParser *parser, QwXmlBuffer *output, QwXmlOriginMap *origins, const char *data, size_t size, const uint32_t *source_origins, uint32_t source_origin);
+QW_DATA_LOCAL uint32_t qwx_input_origin(const QwXmlParser *parser, size_t position);
+QW_DATA_LOCAL int qwx_require_origin(QwXmlParser *parser, uint32_t origin, size_t position, size_t size, const char *message);
 
 #endif /* XML_PARSER_PRIVATE_H */
