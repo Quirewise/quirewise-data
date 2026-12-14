@@ -858,22 +858,3 @@ QW_DATA_LOCAL int qwx_parse_markup(QwXmlParser *parser)
     }
     return qwx_parse_start_element(parser);
 }
-
-
-
-
-
-
-
-
-
-QW_DATA_LOCAL int qwx_encoding_name_valid(const char *name);
-QW_DATA_LOCAL int qwx_xml_version_number_valid(const char *version);
-QW_DATA_LOCAL int qwx_read_xml_pseudo_attribute(QwXmlParser *parser,
-                                         char *name, size_t name_capacity,
-                                         char *value, size_t value_capacity);
-
-
-
-
-QW_DATA_LOCAL
