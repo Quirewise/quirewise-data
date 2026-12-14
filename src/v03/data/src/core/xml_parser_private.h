@@ -220,5 +220,13 @@ QW_DATA_LOCAL void qwx_skip_space(QwXmlParser *parser);
 QW_DATA_LOCAL int qwx_starts(const QwXmlParser *parser, const char *text);
 QW_DATA_LOCAL int qwx_xml_character(uint32_t cp);
 QW_DATA_LOCAL int qwx_xml_version_number_valid(const char *version);
+QW_DATA_LOCAL int qwx_qname_parts(const char *name, size_t *prefix_size, size_t *local_start);
+QW_DATA_LOCAL int qwx_resolve_node_namespaces(QwXmlParser *parser, QwXmlNode *node);
+QW_DATA_LOCAL int qwx_validate_dtd(QwXmlParser *parser);
+QW_DATA_LOCAL int qwx_entity_name_valid(const uint8_t *name, size_t size);
+QW_DATA_LOCAL QwXmlElementDecl *qwx_find_element_decl(QwXmlParser *parser, const char *name);
+QW_DATA_LOCAL QwXmlEntity *qwx_find_entity(QwXmlParser *parser, const char *name, size_t name_size, int parameter);
+QW_DATA_LOCAL int qwx_name_char(uint32_t cp);
+QW_DATA_LOCAL int qwx_name_start(uint32_t cp);
 
 #endif /* XML_PARSER_PRIVATE_H */
