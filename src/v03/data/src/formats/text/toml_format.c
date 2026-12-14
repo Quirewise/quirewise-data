@@ -1,4 +1,5 @@
 #include "../../core/data_document.h"
+#include "toml_scalars_private.h"
 #include "data_parser_internal.h"
 #include "quirewise/types/status.h"
 
@@ -14,50 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define QW_TOML_MAX_INPUT ((size_t)256u * 1024u * 1024u)
-#define QW_TOML_MAX_OUTPUT QWDATA_DOCUMENT_MAX_MEMORY
-#define QW_TOML_MAX_PATH QWDATA_DOCUMENT_MAX_DEPTH
 
-typedef struct QwTomlBuffer {
-    char *data;
-    size_t size;
-    size_t capacity;
-} QwTomlBuffer;
 
-typedef struct QwTomlKeyPath {
-    char *keys[QW_TOML_MAX_PATH];
-    size_t sizes[QW_TOML_MAX_PATH];
-    size_t allocations[QW_TOML_MAX_PATH];
-    size_t count;
-} QwTomlKeyPath;
-
-typedef struct QwTomlSeenTable {
-    char *text;
-    size_t size;
-} QwTomlSeenTable;
-
-typedef struct QwTomlParser {
-    const uint8_t *input;
-    size_t size;
-    size_t position;
-    QwDataDocument *document;
-    QwDataValue *current_table;
-    size_t current_depth;
-    QwTomlSeenTable *seen_tables;
-    size_t seen_count;
-    size_t seen_capacity;
-    int error;
-} QwTomlParser;
-
-typedef struct QwTomlOutput {
-    char *data;
-    size_t size;
-    size_t capacity;
-    size_t limit;
-    int error;
-} QwTomlOutput;
-
-static int toml_utf8_valid(const uint8_t *data, size_t size)
+QW_DATA_LOCAL int toml_utf8_valid(const uint8_t *data, size_t size)
 {
     size_t i = 0u;
     while (i < size) {
@@ -90,7 +50,7 @@ static int toml_utf8_valid(const uint8_t *data, size_t size)
     return 1;
 }
 
-static void *toml_allocate(QwTomlParser *parser, size_t size)
+QW_DATA_LOCAL void *toml_allocate(QwTomlParser *parser, size_t size)
 {
     void *memory;
     if (!size) size = 1u;
@@ -105,7 +65,7 @@ static void *toml_allocate(QwTomlParser *parser, size_t size)
     return memory;
 }
 
-static void *toml_reallocate(QwTomlParser *parser, void *memory,
+QW_DATA_LOCAL void *toml_reallocate(QwTomlParser *parser, void *memory,
                              size_t old_size, size_t new_size)
 {
     void *grown;
@@ -121,7 +81,7 @@ static void *toml_reallocate(QwTomlParser *parser, void *memory,
     return grown;
 }
 
-static void toml_release(QwTomlParser *parser, void *memory, size_t size)
+QW_DATA_LOCAL void toml_release(QwTomlParser *parser, void *memory, size_t size)
 {
     if (!memory) return;
     free(memory);
@@ -129,7 +89,7 @@ static void toml_release(QwTomlParser *parser, void *memory, size_t size)
         parser->document->allocation_bytes -= size;
 }
 
-static int toml_buffer_reserve(QwTomlParser *parser, QwTomlBuffer *buffer,
+QW_DATA_LOCAL int toml_buffer_reserve(QwTomlParser *parser, QwTomlBuffer *buffer,
                                size_t needed)
 {
     size_t capacity;
@@ -152,7 +112,7 @@ static int toml_buffer_reserve(QwTomlParser *parser, QwTomlBuffer *buffer,
     return 1;
 }
 
-static int toml_buffer_append(QwTomlParser *parser, QwTomlBuffer *buffer,
+QW_DATA_LOCAL int toml_buffer_append(QwTomlParser *parser, QwTomlBuffer *buffer,
                               const char *text, size_t size)
 {
     if (size > SIZE_MAX - buffer->size - 1u ||
@@ -163,25 +123,25 @@ static int toml_buffer_append(QwTomlParser *parser, QwTomlBuffer *buffer,
     return 1;
 }
 
-static int toml_buffer_byte(QwTomlParser *parser, QwTomlBuffer *buffer, char ch)
+QW_DATA_LOCAL int toml_buffer_byte(QwTomlParser *parser, QwTomlBuffer *buffer, char ch)
 {
     return toml_buffer_append(parser, buffer, &ch, 1u);
 }
 
-static int toml_buffer_finish(QwTomlParser *parser, QwTomlBuffer *buffer)
+QW_DATA_LOCAL int toml_buffer_finish(QwTomlParser *parser, QwTomlBuffer *buffer)
 {
     if (!toml_buffer_reserve(parser, buffer, buffer->size + 1u)) return 0;
     buffer->data[buffer->size] = '\0';
     return 1;
 }
 
-static void toml_buffer_dispose(QwTomlParser *parser, QwTomlBuffer *buffer)
+QW_DATA_LOCAL void toml_buffer_dispose(QwTomlParser *parser, QwTomlBuffer *buffer)
 {
     toml_release(parser, buffer->data, buffer->capacity);
     memset(buffer, 0, sizeof(*buffer));
 }
 
-static int toml_new_value(QwTomlParser *parser, QwDataValue *value,
+QW_DATA_LOCAL int toml_new_value(QwTomlParser *parser, QwDataValue *value,
                           QwDataValueKind kind, size_t depth)
 {
     if (!value || depth > QWDATA_DOCUMENT_MAX_DEPTH ||
@@ -195,7 +155,7 @@ static int toml_new_value(QwTomlParser *parser, QwDataValue *value,
     return 1;
 }
 
-static int toml_set_text(QwTomlParser *parser, QwDataValue *value,
+QW_DATA_LOCAL int toml_set_text(QwTomlParser *parser, QwDataValue *value,
                          QwDataValueKind kind, const char *text, size_t size,
                          size_t depth)
 {
@@ -211,7 +171,7 @@ static int toml_set_text(QwTomlParser *parser, QwDataValue *value,
     return 1;
 }
 
-static int toml_array_reserve(QwTomlParser *parser, QwDataValue *array,
+QW_DATA_LOCAL int toml_array_reserve(QwTomlParser *parser, QwDataValue *array,
                               size_t needed)
 {
     size_t capacity;
@@ -241,7 +201,7 @@ static int toml_array_reserve(QwTomlParser *parser, QwDataValue *array,
     return 1;
 }
 
-static int toml_object_reserve(QwTomlParser *parser, QwDataValue *object,
+QW_DATA_LOCAL int toml_object_reserve(QwTomlParser *parser, QwDataValue *object,
                                size_t needed)
 {
     size_t capacity;
@@ -271,7 +231,7 @@ static int toml_object_reserve(QwTomlParser *parser, QwDataValue *object,
     return 1;
 }
 
-static QwDataMember *toml_object_find(QwDataValue *object,
+QW_DATA_LOCAL QwDataMember *toml_object_find(QwDataValue *object,
                                      const char *key, size_t key_size)
 {
     size_t i;
@@ -284,7 +244,7 @@ static QwDataMember *toml_object_find(QwDataValue *object,
     return NULL;
 }
 
-static int toml_object_append_owned(QwTomlParser *parser, QwDataValue *object,
+QW_DATA_LOCAL int toml_object_append_owned(QwTomlParser *parser, QwDataValue *object,
                                     char *key, size_t key_size,
                                     size_t key_allocation,
                                     QwDataValue *value)
@@ -306,7 +266,7 @@ static int toml_object_append_owned(QwTomlParser *parser, QwDataValue *object,
     return 1;
 }
 
-static int toml_array_append(QwTomlParser *parser, QwDataValue *array,
+QW_DATA_LOCAL int toml_array_append(QwTomlParser *parser, QwDataValue *array,
                              QwDataValue *value)
 {
     if (array->value.array.count >= QWDATA_DOCUMENT_MAX_NODES ||
@@ -317,7 +277,7 @@ static int toml_array_append(QwTomlParser *parser, QwDataValue *array,
     return 1;
 }
 
-static int toml_encode_codepoint(QwTomlParser *parser, QwTomlBuffer *buffer,
+QW_DATA_LOCAL int toml_encode_codepoint(QwTomlParser *parser, QwTomlBuffer *buffer,
                                  uint32_t codepoint)
 {
     char bytes[4];
@@ -344,7 +304,7 @@ static int toml_encode_codepoint(QwTomlParser *parser, QwTomlBuffer *buffer,
     return toml_buffer_append(parser, buffer, bytes, count);
 }
 
-static int toml_hex_value(char ch)
+QW_DATA_LOCAL int toml_hex_value(char ch)
 {
     if (ch >= '0' && ch <= '9') return ch - '0';
     if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
@@ -352,7 +312,7 @@ static int toml_hex_value(char ch)
     return -1;
 }
 
-static int toml_parse_hex(QwTomlParser *parser, unsigned digits,
+QW_DATA_LOCAL int toml_parse_hex(QwTomlParser *parser, unsigned digits,
                           uint32_t *out_value)
 {
     unsigned i;
@@ -367,7 +327,7 @@ static int toml_parse_hex(QwTomlParser *parser, unsigned digits,
     return 1;
 }
 
-static int toml_parse_string_text(QwTomlParser *parser, QwTomlBuffer *buffer)
+QW_DATA_LOCAL int toml_parse_string_text(QwTomlParser *parser, QwTomlBuffer *buffer)
 {
     char quote;
     int multiline = 0;
@@ -465,14 +425,14 @@ parse_unicode:
     return 0;
 }
 
-static void toml_skip_horizontal(QwTomlParser *parser)
+QW_DATA_LOCAL void toml_skip_horizontal(QwTomlParser *parser)
 {
     while (parser->position < parser->size &&
            (parser->input[parser->position] == ' ' ||
             parser->input[parser->position] == '\t')) ++parser->position;
 }
 
-static void toml_skip_space_comments(QwTomlParser *parser, int newlines)
+QW_DATA_LOCAL void toml_skip_space_comments(QwTomlParser *parser, int newlines)
 {
     for (;;) {
         toml_skip_horizontal(parser);
@@ -494,13 +454,13 @@ static void toml_skip_space_comments(QwTomlParser *parser, int newlines)
     }
 }
 
-static int toml_is_bare_key_char(uint8_t ch)
+QW_DATA_LOCAL int toml_is_bare_key_char(uint8_t ch)
 {
     return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
            (ch >= '0' && ch <= '9') || ch == '_' || ch == '-';
 }
 
-static void toml_key_path_dispose(QwTomlParser *parser, QwTomlKeyPath *path)
+QW_DATA_LOCAL void toml_key_path_dispose(QwTomlParser *parser, QwTomlKeyPath *path)
 {
     size_t i;
     for (i = 0u; i < path->count; ++i)
@@ -508,7 +468,7 @@ static void toml_key_path_dispose(QwTomlParser *parser, QwTomlKeyPath *path)
     memset(path, 0, sizeof(*path));
 }
 
-static int toml_key_path_add(QwTomlParser *parser, QwTomlKeyPath *path,
+QW_DATA_LOCAL int toml_key_path_add(QwTomlParser *parser, QwTomlKeyPath *path,
                              QwTomlBuffer *key)
 {
     if (!key->size || path->count >= QW_TOML_MAX_PATH) {
@@ -523,7 +483,7 @@ static int toml_key_path_add(QwTomlParser *parser, QwTomlKeyPath *path,
     return 1;
 }
 
-static int toml_parse_key_path(QwTomlParser *parser, QwTomlKeyPath *path)
+QW_DATA_LOCAL int toml_parse_key_path(QwTomlParser *parser, QwTomlKeyPath *path)
 {
     memset(path, 0, sizeof(*path));
     for (;;) {
@@ -575,221 +535,7 @@ failure:
     return 0;
 }
 
-static int toml_json_number_valid(const char *text, size_t size)
-{
-    size_t i = 0u;
-    size_t digits;
-    if (!size) return 0;
-    if (text[i] == '-') ++i;
-    if (i >= size) return 0;
-    if (text[i] == '0') {
-        ++i;
-        if (i < size && text[i] >= '0' && text[i] <= '9') return 0;
-    } else {
-        if (text[i] < '1' || text[i] > '9') return 0;
-        while (i < size && text[i] >= '0' && text[i] <= '9') ++i;
-    }
-    if (i < size && text[i] == '.') {
-        ++i; digits = 0u;
-        while (i < size && text[i] >= '0' && text[i] <= '9') { ++i; ++digits; }
-        if (!digits) return 0;
-    }
-    if (i < size && (text[i] == 'e' || text[i] == 'E')) {
-        ++i;
-        if (i < size && (text[i] == '+' || text[i] == '-')) ++i;
-        digits = 0u;
-        while (i < size && text[i] >= '0' && text[i] <= '9') { ++i; ++digits; }
-        if (!digits) return 0;
-    }
-    return i == size;
-}
-
-static int toml_digits(const char *text, size_t start, size_t count,
-                       unsigned *out)
-{
-    size_t i;
-    unsigned value = 0u;
-    for (i = 0u; i < count; ++i) {
-        char ch = text[start + i];
-        if (ch < '0' || ch > '9') return 0;
-        value = value * 10u + (unsigned)(ch - '0');
-    }
-    *out = value;
-    return 1;
-}
-
-static int toml_time_tail_valid(const char *text, size_t size, size_t start)
-{
-    unsigned hour, minute, second;
-    size_t position = start;
-    if (size - position < 8u || !toml_digits(text, position, 2u, &hour) ||
-        text[position + 2u] != ':' ||
-        !toml_digits(text, position + 3u, 2u, &minute) ||
-        text[position + 5u] != ':' ||
-        !toml_digits(text, position + 6u, 2u, &second) ||
-        hour > 23u || minute > 59u || second > 60u) return 0;
-    position += 8u;
-    if (position < size && text[position] == '.') {
-        ++position;
-        if (position >= size || text[position] < '0' || text[position] > '9') return 0;
-        while (position < size && text[position] >= '0' && text[position] <= '9')
-            ++position;
-    }
-    if (position < size && (text[position] == 'Z' || text[position] == 'z'))
-        ++position;
-    else if (position < size && (text[position] == '+' || text[position] == '-')) {
-        unsigned offset_hour, offset_minute;
-        ++position;
-        if (size - position < 5u || !toml_digits(text, position, 2u, &offset_hour) ||
-            text[position + 2u] != ':' ||
-            !toml_digits(text, position + 3u, 2u, &offset_minute) ||
-            offset_hour > 23u || offset_minute > 59u) return 0;
-        position += 5u;
-    }
-    return position == size;
-}
-
-static int toml_temporal_valid(const char *text, size_t size)
-{
-    unsigned year, month, day;
-    unsigned days_in_month;
-    size_t position;
-    if (size == 8u || (size > 8u && text[8] == '.' && text[0] >= '0' &&
-                      text[0] <= '9'))
-        return toml_time_tail_valid(text, size, 0u);
-    if (size < 10u || !toml_digits(text, 0u, 4u, &year) || text[4] != '-' ||
-        !toml_digits(text, 5u, 2u, &month) || text[7] != '-' ||
-        !toml_digits(text, 8u, 2u, &day) || month < 1u || month > 12u ||
-        day < 1u) return 0;
-    switch (month) {
-    case 2u:
-        days_in_month = (year % 4u == 0u &&
-                         (year % 100u != 0u || year % 400u == 0u)) ? 29u : 28u;
-        break;
-    case 4u: case 6u: case 9u: case 11u:
-        days_in_month = 30u;
-        break;
-    default:
-        days_in_month = 31u;
-        break;
-    }
-    if (day > days_in_month) return 0;
-    if (size == 10u) return 1;
-    if (text[10] != 'T' && text[10] != 't' && text[10] != ' ') return 0;
-    position = 11u;
-    return toml_time_tail_valid(text, size, position);
-}
-
-static int toml_number_underscores_valid(const char *text, size_t size,
-                                         unsigned base)
-{
-    size_t i;
-    for (i = 0u; i < size; ++i) {
-        if (text[i] == '_') {
-            int previous;
-            int next;
-            if (!i || i + 1u >= size) return 0;
-            previous = toml_hex_value(text[i - 1u]);
-            next = toml_hex_value(text[i + 1u]);
-            if (previous < 0 || next < 0 || (unsigned)previous >= base ||
-                (unsigned)next >= base) return 0;
-        }
-    }
-    return 1;
-}
-
-static int toml_normalize_number(QwTomlParser *parser, const char *text,
-                                 size_t size, char *output, size_t capacity,
-                                 size_t *out_size)
-{
-    size_t i;
-    size_t used = 0u;
-    int has_fraction = 0;
-    int had_sign = 0;
-    unsigned base = 10u;
-    const char *digits;
-    size_t digits_size;
-    if (!size || size >= capacity) {
-        parser->error = size ? QW_STATUS_ERR_RESOURCE_LIMIT : QW_STATUS_ERR_FORMAT;
-        return 0;
-    }
-    if (text[0] == '+' || text[0] == '-') {
-        had_sign = 1;
-        if (text[0] == '-') output[used++] = '-';
-        ++text; --size;
-        if (!size) { parser->error = QW_STATUS_ERR_FORMAT; return 0; }
-    }
-    if (size >= 2u && text[0] == '0' &&
-        (text[1] == 'x' || text[1] == 'o' || text[1] == 'b')) {
-        unsigned long long value = 0u;
-        if (had_sign) { parser->error = QW_STATUS_ERR_FORMAT; return 0; }
-        base = text[1] == 'x' ? 16u : text[1] == 'o' ? 8u : 2u;
-        digits = text + 2u;
-        digits_size = size - 2u;
-        if (!digits_size || !toml_number_underscores_valid(digits, digits_size, base)) {
-            parser->error = QW_STATUS_ERR_FORMAT;
-            return 0;
-        }
-        for (i = 0u; i < digits_size; ++i) if (digits[i] != '_') {
-            int digit = toml_hex_value(digits[i]);
-            if (digit < 0 || (unsigned)digit >= base) {
-                parser->error = QW_STATUS_ERR_FORMAT;
-                return 0;
-            }
-        }
-        for (i = 0u; i < digits_size; ++i) {
-            int digit;
-            if (digits[i] == '_') continue;
-            digit = toml_hex_value(digits[i]);
-            if (digit < 0 || (unsigned)digit >= base ||
-                value > ((unsigned long long)LLONG_MAX - (unsigned)digit) / base) {
-                parser->error = QW_STATUS_ERR_FORMAT;
-                return 0;
-            }
-            value = value * base + (unsigned)digit;
-        }
-        i = (size_t)snprintf(output + used, capacity - used, "%llu", value);
-        if (i >= capacity - used) { parser->error = QW_STATUS_ERR_RESOURCE_LIMIT; return 0; }
-        used += i;
-    } else {
-        if (!toml_number_underscores_valid(text, size, 10u)) {
-            parser->error = QW_STATUS_ERR_FORMAT;
-            return 0;
-        }
-        for (i = 0u; i < size; ++i) {
-            char ch = text[i];
-            if (ch == '_') continue;
-            if (ch == '.' || ch == 'e' || ch == 'E') has_fraction = 1;
-            if (used + 1u >= capacity) { parser->error = QW_STATUS_ERR_RESOURCE_LIMIT; return 0; }
-            output[used++] = ch;
-        }
-        if (!toml_json_number_valid(output, used)) {
-            parser->error = QW_STATUS_ERR_FORMAT;
-            return 0;
-        }
-        if (!has_fraction) {
-            errno = 0;
-            {
-                char *end;
-                long long value = strtoll(output, &end, 10);
-                if (errno == ERANGE || end != output + used) {
-                    parser->error = QW_STATUS_ERR_FORMAT;
-                    return 0;
-                }
-                i = (size_t)snprintf(output, capacity, "%lld", value);
-                if (i >= capacity) { parser->error = QW_STATUS_ERR_RESOURCE_LIMIT; return 0; }
-                used = i;
-            }
-        }
-    }
-    *out_size = used;
-    return 1;
-}
-
-static int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
-                            size_t depth);
-
-static int toml_assign_path(QwTomlParser *parser, QwDataValue *object,
+QW_DATA_LOCAL int toml_assign_path(QwTomlParser *parser, QwDataValue *object,
                             size_t object_depth, QwTomlKeyPath *path,
                             QwDataValue *value)
 {
@@ -836,7 +582,7 @@ static int toml_assign_path(QwTomlParser *parser, QwDataValue *object,
     return 1;
 }
 
-static int toml_get_or_create_table(QwTomlParser *parser, QwDataValue *parent,
+QW_DATA_LOCAL int toml_get_or_create_table(QwTomlParser *parser, QwDataValue *parent,
                                     const char *key, size_t key_size,
                                     size_t parent_depth, QwDataValue **out_table)
 {
@@ -872,7 +618,7 @@ static int toml_get_or_create_table(QwTomlParser *parser, QwDataValue *parent,
     return 0;
 }
 
-static int toml_seen_table(QwTomlParser *parser, const QwTomlKeyPath *path)
+QW_DATA_LOCAL int toml_seen_table(QwTomlParser *parser, const QwTomlKeyPath *path)
 {
     size_t i;
     size_t encoded_size = 0u;
@@ -928,7 +674,7 @@ static int toml_seen_table(QwTomlParser *parser, const QwTomlKeyPath *path)
     return 1;
 }
 
-static void toml_seen_tables_dispose(QwTomlParser *parser)
+QW_DATA_LOCAL void toml_seen_tables_dispose(QwTomlParser *parser)
 {
     size_t i;
     for (i = 0u; i < parser->seen_count; ++i)
@@ -940,7 +686,7 @@ static void toml_seen_tables_dispose(QwTomlParser *parser)
     parser->seen_capacity = 0u;
 }
 
-static int toml_resolve_table(QwTomlParser *parser, QwTomlKeyPath *path,
+QW_DATA_LOCAL int toml_resolve_table(QwTomlParser *parser, QwTomlKeyPath *path,
                               int array_of_tables)
 {
     size_t i;
@@ -1014,7 +760,7 @@ static int toml_resolve_table(QwTomlParser *parser, QwTomlKeyPath *path,
     return 1;
 }
 
-static int toml_parse_table_header(QwTomlParser *parser)
+QW_DATA_LOCAL int toml_parse_table_header(QwTomlParser *parser)
 {
     size_t close_count;
     int array_of_tables = 0;
@@ -1056,7 +802,7 @@ failure:
     return 0;
 }
 
-static void toml_skip_inline_space(QwTomlParser *parser)
+QW_DATA_LOCAL void toml_skip_inline_space(QwTomlParser *parser)
 {
     while (parser->position < parser->size &&
            (parser->input[parser->position] == ' ' ||
@@ -1066,7 +812,7 @@ static void toml_skip_inline_space(QwTomlParser *parser)
 static int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
                             size_t depth);
 
-static int toml_parse_array(QwTomlParser *parser, QwDataValue *out_value,
+QW_DATA_LOCAL int toml_parse_array(QwTomlParser *parser, QwDataValue *out_value,
                             size_t depth)
 {
     if (!toml_new_value(parser, out_value, QWDATA_VALUE_ARRAY, depth)) return 0;
@@ -1104,7 +850,7 @@ static int toml_parse_array(QwTomlParser *parser, QwDataValue *out_value,
     return 0;
 }
 
-static int toml_parse_inline_table(QwTomlParser *parser, QwDataValue *out_value,
+QW_DATA_LOCAL int toml_parse_inline_table(QwTomlParser *parser, QwDataValue *out_value,
                                    size_t depth)
 {
     if (!toml_new_value(parser, out_value, QWDATA_VALUE_OBJECT, depth)) return 0;
@@ -1150,7 +896,7 @@ static int toml_parse_inline_table(QwTomlParser *parser, QwDataValue *out_value,
     }
 }
 
-static int toml_parse_bare_value(QwTomlParser *parser, QwDataValue *out_value,
+QW_DATA_LOCAL int toml_parse_bare_value(QwTomlParser *parser, QwDataValue *out_value,
                                  size_t depth)
 {
     size_t start = parser->position;
@@ -1192,7 +938,7 @@ static int toml_parse_bare_value(QwTomlParser *parser, QwDataValue *out_value,
                          normalized, used, depth);
 }
 
-static int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
+QW_DATA_LOCAL int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
                             size_t depth)
 {
     if (depth > QWDATA_DOCUMENT_MAX_DEPTH || parser->position >= parser->size) {
@@ -1225,7 +971,7 @@ static int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
     return toml_parse_bare_value(parser, out_value, depth);
 }
 
-static int toml_finish_statement(QwTomlParser *parser)
+QW_DATA_LOCAL int toml_finish_statement(QwTomlParser *parser)
 {
     toml_skip_horizontal(parser);
     if (parser->position < parser->size && parser->input[parser->position] == '#') {
@@ -1246,7 +992,7 @@ static int toml_finish_statement(QwTomlParser *parser)
     return 1;
 }
 
-static int toml_parse_assignment(QwTomlParser *parser)
+QW_DATA_LOCAL int toml_parse_assignment(QwTomlParser *parser)
 {
     QwTomlKeyPath path;
     QwDataValue value;
@@ -1276,7 +1022,7 @@ static int toml_parse_assignment(QwTomlParser *parser)
     return 1;
 }
 
-static int toml_parse_document(const void *input, size_t size,
+QW_DATA_LOCAL int toml_parse_document(const void *input, size_t size,
                               QwInputFormat input_format,
                               QwDataDocument *out_document)
 {
@@ -1316,7 +1062,7 @@ failure:
     return rc;
 }
 
-static int toml_probe_value(const uint8_t *data, size_t size, size_t position)
+QW_DATA_LOCAL int toml_probe_value(const uint8_t *data, size_t size, size_t position)
 {
     uint8_t first;
     while (position < size && (data[position] == ' ' || data[position] == '\t'))
@@ -1341,7 +1087,7 @@ static int toml_probe_value(const uint8_t *data, size_t size, size_t position)
            first == '+' || first == '-' || (first >= '0' && first <= '9');
 }
 
-static int toml_probe_has_assignment(const uint8_t *data, size_t size,
+QW_DATA_LOCAL int toml_probe_has_assignment(const uint8_t *data, size_t size,
                                      size_t position)
 {
     while (position < size) {
@@ -1384,7 +1130,7 @@ static int toml_probe_has_assignment(const uint8_t *data, size_t size,
     return 0;
 }
 
-static int toml_probe_table_header(const uint8_t *data, size_t size,
+QW_DATA_LOCAL int toml_probe_table_header(const uint8_t *data, size_t size,
                                    size_t position)
 {
     size_t cursor = position + 1u;
@@ -1433,7 +1179,7 @@ static int toml_probe_table_header(const uint8_t *data, size_t size,
     return toml_probe_has_assignment(data, size, cursor);
 }
 
-static int toml_probe(const void *input, size_t size)
+QW_DATA_LOCAL int toml_probe(const void *input, size_t size)
 {
     const uint8_t *data = (const uint8_t *)input;
     size_t position = size >= 3u && data && data[0] == 0xefu &&
@@ -1474,7 +1220,7 @@ static int toml_probe(const void *input, size_t size)
     return 0;
 }
 
-static int toml_extension_equal(const char *extension, size_t size,
+QW_DATA_LOCAL int toml_extension_equal(const char *extension, size_t size,
                                 const char *expected)
 {
     size_t i;
@@ -1487,7 +1233,7 @@ static int toml_extension_equal(const char *extension, size_t size,
     return 1;
 }
 
-static int toml_path_probe(const char *path)
+QW_DATA_LOCAL int toml_path_probe(const char *path)
 {
     const char *base;
     const char *cursor;
@@ -1500,7 +1246,7 @@ static int toml_path_probe(const char *path)
     return dot && toml_extension_equal(dot, strlen(dot), ".toml");
 }
 
-static int toml_output_append(QwTomlOutput *output, const char *text, size_t size)
+QW_DATA_LOCAL int toml_output_append(QwTomlOutput *output, const char *text, size_t size)
 {
     size_t needed;
     size_t capacity;
@@ -1532,7 +1278,7 @@ static int toml_output_append(QwTomlOutput *output, const char *text, size_t siz
     return 1;
 }
 
-static int toml_write_string(QwTomlOutput *output, const char *text, size_t size)
+QW_DATA_LOCAL int toml_write_string(QwTomlOutput *output, const char *text, size_t size)
 {
     size_t i;
     if (!toml_output_append(output, "\"", 1u)) return 0;
@@ -1561,7 +1307,7 @@ static int toml_write_string(QwTomlOutput *output, const char *text, size_t size
     return toml_output_append(output, "\"", 1u);
 }
 
-static int toml_write_value(QwTomlOutput *output, const QwDataValue *value,
+QW_DATA_LOCAL int toml_write_value(QwTomlOutput *output, const QwDataValue *value,
                             size_t depth)
 {
     size_t i;
@@ -1606,7 +1352,7 @@ static int toml_write_value(QwTomlOutput *output, const QwDataValue *value,
     }
 }
 
-static int toml_write_document(const QwDataDocument *document,
+QW_DATA_LOCAL int toml_write_document(const QwDataDocument *document,
                                QwOutputFormat output_format,
                                const QwConvertOptions *options,
                                uint8_t **out_data, size_t *out_size,
@@ -1645,7 +1391,7 @@ static int toml_write_document(const QwDataDocument *document,
     return QW_STATUS_OK;
 }
 
-static int toml_open_data(const void *input, size_t size,
+QW_DATA_LOCAL int toml_open_data(const void *input, size_t size,
                           QwInputFormat input_format,
                           const QwConvertOptions *options,
                           QwDataDocument *out_document,
