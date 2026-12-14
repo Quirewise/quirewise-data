@@ -223,6 +223,3 @@ QW_DATA_LOCAL int toml_normalize_number(QwTomlParser *parser, const char *text,
     *out_size = used;
     return 1;
 }
-
-static int toml_parse_value(QwTomlParser *parser, QwDataValue *out_value,
-                            size_t depth);

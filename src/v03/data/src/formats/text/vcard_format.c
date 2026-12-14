@@ -16,7 +16,7 @@
 
 
 
-QW_DATA_LOCAL int vcard_utf8_decode(const uint8_t *data, size_t size,
+static int vcard_utf8_decode(const uint8_t *data, size_t size,
                              size_t *position, uint32_t *codepoint)
 {
     size_t i;
@@ -90,7 +90,7 @@ QW_DATA_LOCAL int vcard_ascii_equal(const char *left, size_t left_size,
     return 1;
 }
 
-QW_DATA_LOCAL void *vcard_tree_allocate(QwVCardParser *parser, size_t size)
+static void *vcard_tree_allocate(QwVCardParser *parser, size_t size)
 {
     void *memory;
     if (!size) size = 1u;
@@ -106,7 +106,7 @@ QW_DATA_LOCAL void *vcard_tree_allocate(QwVCardParser *parser, size_t size)
     return memory;
 }
 
-QW_DATA_LOCAL void *vcard_tree_reallocate(QwVCardParser *parser, void *memory,
+static void *vcard_tree_reallocate(QwVCardParser *parser, void *memory,
                                    size_t old_size, size_t new_size)
 {
     void *grown;
@@ -184,7 +184,7 @@ QW_DATA_LOCAL int vcard_buffer_append(QwVCardBuffer *buffer, const char *text,
     return 1;
 }
 
-QW_DATA_LOCAL void vcard_buffer_reset(QwVCardBuffer *buffer)
+static void vcard_buffer_reset(QwVCardBuffer *buffer)
 {
     if (!buffer) return;
     buffer->size = 0u;
@@ -198,7 +198,7 @@ QW_DATA_LOCAL void vcard_buffer_dispose(QwVCardBuffer *buffer)
     memset(buffer, 0, sizeof(*buffer));
 }
 
-QW_DATA_LOCAL int vcard_array_reserve(QwVCardParser *parser, QwDataValue *array,
+static int vcard_array_reserve(QwVCardParser *parser, QwDataValue *array,
                                size_t needed)
 {
     size_t capacity;
@@ -228,7 +228,7 @@ QW_DATA_LOCAL int vcard_array_reserve(QwVCardParser *parser, QwDataValue *array,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_object_reserve(QwVCardParser *parser, QwDataValue *object,
+static int vcard_object_reserve(QwVCardParser *parser, QwDataValue *object,
                                 size_t needed)
 {
     size_t capacity;
@@ -286,7 +286,7 @@ QW_DATA_LOCAL const QwDataValue *vcard_find_member(const QwDataValue *object,
     return found;
 }
 
-QW_DATA_LOCAL int vcard_object_add(QwVCardParser *parser, QwDataValue *object,
+static int vcard_object_add(QwVCardParser *parser, QwDataValue *object,
                             const char *key, size_t key_size,
                             QwDataValue *value)
 {
@@ -317,7 +317,7 @@ QW_DATA_LOCAL int vcard_object_add(QwVCardParser *parser, QwDataValue *object,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_object_add_string(QwVCardParser *parser, QwDataValue *object,
+static int vcard_object_add_string(QwVCardParser *parser, QwDataValue *object,
                                    const char *key, size_t key_size,
                                    const char *text, size_t text_size,
                                    size_t depth)
@@ -332,7 +332,7 @@ QW_DATA_LOCAL int vcard_object_add_string(QwVCardParser *parser, QwDataValue *ob
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_quote_aware_colon(const char *line, size_t size, size_t *colon)
+static int vcard_quote_aware_colon(const char *line, size_t size, size_t *colon)
 {
     size_t i;
     int quoted = 0;
@@ -445,7 +445,7 @@ QW_DATA_LOCAL int vcard_parse_header(const char *line, size_t size,
     return !quoted;
 }
 
-QW_DATA_LOCAL int vcard_append_parameters(QwVCardParser *parser,
+static int vcard_append_parameters(QwVCardParser *parser,
                                    const char *line,
                                    const QwVCardLineHeader *header,
                                    QwDataValue *parameters,
@@ -491,7 +491,7 @@ QW_DATA_LOCAL int vcard_append_parameters(QwVCardParser *parser,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_property_append(QwVCardParser *parser, const char *line,
+static int vcard_property_append(QwVCardParser *parser, const char *line,
                                  size_t size, const QwVCardLineHeader *header)
 {
     QwDataValue property = {0};
@@ -555,7 +555,7 @@ failure:
     return 0;
 }
 
-QW_DATA_LOCAL int vcard_start_card(QwVCardParser *parser, const char *version,
+static int vcard_start_card(QwVCardParser *parser, const char *version,
                             size_t version_size)
 {
     QwDataValue version_value;
@@ -582,7 +582,7 @@ QW_DATA_LOCAL int vcard_start_card(QwVCardParser *parser, const char *version,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_process_line(QwVCardParser *parser,
+static int vcard_process_line(QwVCardParser *parser,
                               const char *line, size_t size)
 {
     QwVCardLineHeader header;
@@ -648,7 +648,7 @@ QW_DATA_LOCAL int vcard_process_line(QwVCardParser *parser,
     return vcard_property_append(parser, line, size, &header);
 }
 
-QW_DATA_LOCAL int vcard_parse_document(const void *input, size_t size,
+static int vcard_parse_document(const void *input, size_t size,
                                 QwInputFormat input_format,
                                 QwDataDocument *out_document)
 {
@@ -760,7 +760,7 @@ int qwdata_generic_vcard_parse_data_document(const void *data, size_t size,
 }
 
 #ifndef QUIREWISE_DATA_STANDALONE_DATA_PARSER
-QW_DATA_LOCAL int vcard_probe(const void *input, size_t size)
+static int vcard_probe(const void *input, size_t size)
 {
     const uint8_t *data = (const uint8_t *)input;
     size_t position = 0u;
@@ -780,7 +780,7 @@ QW_DATA_LOCAL int vcard_probe(const void *input, size_t size)
            data[position + sizeof(begin) - 1u] == '\n';
 }
 
-QW_DATA_LOCAL int vcard_extension_equal(const char *extension, size_t size,
+static int vcard_extension_equal(const char *extension, size_t size,
                                  const char *expected)
 {
     size_t i;
@@ -796,7 +796,7 @@ QW_DATA_LOCAL int vcard_extension_equal(const char *extension, size_t size,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_path_probe(const char *path)
+static int vcard_path_probe(const char *path)
 {
     const char *base;
     const char *cursor;
@@ -810,7 +810,7 @@ QW_DATA_LOCAL int vcard_path_probe(const char *path)
                    vcard_extension_equal(dot, strlen(dot), ".vcard"));
 }
 
-QW_DATA_LOCAL int vcard_open_data(const void *input, size_t size,
+static int vcard_open_data(const void *input, size_t size,
                            QwInputFormat input_format,
                            const QwConvertOptions *options,
                            QwDataDocument *out_document,
@@ -866,7 +866,7 @@ static const char *const vcard_table_headers[QW_VCARD_TABLE_COLUMNS] = {
     "PARAM_ORDER", "PARAM", "VALUE"
 };
 
-QW_DATA_LOCAL int vcard_spreadsheet_add_row(QwSpreadsheetDocument *document,
+static int vcard_spreadsheet_add_row(QwSpreadsheetDocument *document,
                                      size_t sheet_index, size_t row,
                                      const QwVCardTableField *fields)
 {
@@ -888,7 +888,7 @@ QW_DATA_LOCAL int vcard_spreadsheet_add_row(QwSpreadsheetDocument *document,
     return QW_STATUS_OK;
 }
 
-QW_DATA_LOCAL int vcard_open_spreadsheet(const void *input, size_t size,
+static int vcard_open_spreadsheet(const void *input, size_t size,
                                   QwInputFormat input_format,
                                   const QwConvertOptions *options,
                                   QwSpreadsheetDocument *out_document,
@@ -1026,7 +1026,7 @@ cleanup:
     return rc;
 }
 
-QW_DATA_LOCAL const QwSpreadsheetCell *vcard_spreadsheet_cell_at(
+static const QwSpreadsheetCell *vcard_spreadsheet_cell_at(
     const QwSpreadsheetSheet *sheet, size_t row, size_t column)
 {
     size_t low = 0u;
@@ -1043,7 +1043,7 @@ QW_DATA_LOCAL const QwSpreadsheetCell *vcard_spreadsheet_cell_at(
     return NULL;
 }
 
-QW_DATA_LOCAL int vcard_spreadsheet_get_text(const QwSpreadsheetSheet *sheet,
+static int vcard_spreadsheet_get_text(const QwSpreadsheetSheet *sheet,
                                       size_t row, size_t column,
                                       const char **text, size_t *size)
 {
@@ -1064,7 +1064,7 @@ QW_DATA_LOCAL int vcard_spreadsheet_get_text(const QwSpreadsheetSheet *sheet,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_table_parse_index(const char *text, size_t size,
+static int vcard_table_parse_index(const char *text, size_t size,
                                    size_t *out_value)
 {
     size_t value = 0u;
@@ -1081,7 +1081,7 @@ QW_DATA_LOCAL int vcard_table_parse_index(const char *text, size_t size,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_table_append(QwVCardParser *parser, QwVCardBuffer *line,
+static int vcard_table_append(QwVCardParser *parser, QwVCardBuffer *line,
                               const char *text, size_t size)
 {
     if (line->size > QW_VCARD_MAX_LINE ||
@@ -1096,7 +1096,7 @@ QW_DATA_LOCAL int vcard_table_append(QwVCardParser *parser, QwVCardBuffer *line,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_table_flush_property(QwVCardParser *parser,
+static int vcard_table_flush_property(QwVCardParser *parser,
                                       QwVCardTableProperty *property)
 {
     QwVCardLineHeader header;
@@ -1128,7 +1128,7 @@ QW_DATA_LOCAL int vcard_table_flush_property(QwVCardParser *parser,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_table_finish_card(QwVCardParser *parser,
+static int vcard_table_finish_card(QwVCardParser *parser,
                                    QwVCardTableProperty *property)
 {
     if (!vcard_table_flush_property(parser, property) || !parser->has_fn ||
@@ -1140,7 +1140,7 @@ QW_DATA_LOCAL int vcard_table_finish_card(QwVCardParser *parser,
     return 1;
 }
 
-QW_DATA_LOCAL int vcard_write_spreadsheet(const QwSpreadsheetDocument *spreadsheet,
+static int vcard_write_spreadsheet(const QwSpreadsheetDocument *spreadsheet,
                                    QwOutputFormat output_format,
                                    const QwConvertOptions *options,
                                    uint8_t **out_data, size_t *out_size,
