@@ -572,7 +572,7 @@ static int qwx_parse_attribute_list_declaration(QwXmlParser *parser)
         char *name = NULL;
         char *default_value = NULL;
         char *enumeration = NULL;
-        QwXmlAttributeType type;
+        QwXmlAttributeType type = QW_XML_ATTR_CDATA;
         QwXmlDefaultKind default_kind;
         qwx_skip_space(parser);
         if (parser->position >= parser->size) {

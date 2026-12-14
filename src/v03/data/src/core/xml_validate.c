@@ -186,8 +186,8 @@ static int qwx_nfa_parse_particle(QwXmlParser *parser, QwXmlNfa *nfa,
                                   QwXmlModelCursor *cursor,
                                   int *out_start, int *out_end)
 {
-    int start;
-    int end;
+    int start = 0;
+    int end = 0;
     if (cursor->position < cursor->size &&
         cursor->data[cursor->position] == '(') {
         if (!qwx_nfa_parse_group(parser, nfa, cursor, &start, &end)) return 0;
