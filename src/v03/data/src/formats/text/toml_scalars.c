@@ -1,5 +1,8 @@
 /* TOML scalar validation: JSON-compatible numbers, the underscore rules,
- * RFC 3339 dates and times, and number normalisation for the IR. */
+ * RFC 3339 dates and times, and number normalisation for the IR.
+ *
+ * <limits.h> and <errno.h> are required here: the overflow checks use
+ * LLONG_MAX and strtoll's ERANGE, so these includes must stay with the unit. */
 
 #include <stdint.h>
 #include <errno.h>
