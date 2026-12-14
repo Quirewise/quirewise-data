@@ -228,5 +228,10 @@ QW_DATA_LOCAL QwXmlElementDecl *qwx_find_element_decl(QwXmlParser *parser, const
 QW_DATA_LOCAL QwXmlEntity *qwx_find_entity(QwXmlParser *parser, const char *name, size_t name_size, int parameter);
 QW_DATA_LOCAL int qwx_name_char(uint32_t cp);
 QW_DATA_LOCAL int qwx_name_start(uint32_t cp);
+QW_DATA_LOCAL void qwx_drop_nodes(QwXmlNode *node);
+QW_DATA_LOCAL void qwx_drop_entities(QwXmlParser *parser);
+QW_DATA_LOCAL int qwx_ascii_case_equal(const char *left, const char *right);
+QW_DATA_LOCAL int qwx_buffer_append(QwXmlParser *parser, QwXmlBuffer *buffer, const char *data, size_t size);
+QW_DATA_LOCAL int qwx_buffer_reserve(QwXmlParser *parser, QwXmlBuffer *buffer, size_t needed);
 
 #endif /* XML_PARSER_PRIVATE_H */
