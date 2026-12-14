@@ -233,5 +233,22 @@ QW_DATA_LOCAL void qwx_drop_entities(QwXmlParser *parser);
 QW_DATA_LOCAL int qwx_ascii_case_equal(const char *left, const char *right);
 QW_DATA_LOCAL int qwx_buffer_append(QwXmlParser *parser, QwXmlBuffer *buffer, const char *data, size_t size);
 QW_DATA_LOCAL int qwx_buffer_reserve(QwXmlParser *parser, QwXmlBuffer *buffer, size_t needed);
+QW_DATA_LOCAL int qwx_add_misc_node(QwXmlParser *parser, QwXmlNodeKind kind, char *target, char *text, size_t text_size);
+QW_DATA_LOCAL int qwx_add_text(QwXmlParser *parser, char *text, int raw_whitespace_only, int is_cdata);
+QW_DATA_LOCAL int qwx_append_reference(QwXmlParser *parser, QwXmlBuffer *buffer, unsigned depth, int attribute);
+QW_DATA_LOCAL int qwx_copy_normalized_range(QwXmlParser *parser, size_t start, size_t end, char **out_text, size_t *out_size);
+QW_DATA_LOCAL QwXmlNode *qwx_new_node(QwXmlParser *parser, char *tag, char *text, int is_document);
+QW_DATA_LOCAL int qwx_parse_comment(QwXmlParser *parser, int preserve);
+QW_DATA_LOCAL int qwx_parse_markup(QwXmlParser *parser);
+QW_DATA_LOCAL int qwx_parse_name(QwXmlParser *parser, char **out_name);
+QW_DATA_LOCAL int qwx_parse_value(QwXmlParser *parser, uint8_t terminator, int attribute, char **out_value);
+QW_DATA_LOCAL int qwx_skip_until(QwXmlParser *parser, const char *terminator, const char *error_message);
+QW_DATA_LOCAL int qwx_append_entity_value(QwXmlParser *parser, QwXmlBuffer *buffer, const char *value, size_t value_size, unsigned depth, int attribute);
+QW_DATA_LOCAL QwXmlAttributeDecl *qwx_find_attribute_decl(QwXmlParser *parser, const char *element_name, const char *name);
+QW_DATA_LOCAL int qwx_named_entity(const char *name, size_t size, uint32_t *cp);
+QW_DATA_LOCAL int qwx_normalize_tokenized_attribute(QwXmlParser *parser, char **value);
+QW_DATA_LOCAL int qwx_parse_processing_instruction(QwXmlParser *parser, int preserve);
+QW_DATA_LOCAL int qwx_read_dtd_literal(QwXmlParser *parser, int public_identifier, char **out_value);
+QW_DATA_LOCAL void *qwx_reallocate(QwXmlParser *parser, void *memory, size_t old_size, size_t new_size);
 
 #endif /* XML_PARSER_PRIVATE_H */
