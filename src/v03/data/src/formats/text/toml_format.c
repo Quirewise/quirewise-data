@@ -575,12 +575,6 @@ failure:
     return 0;
 }
 
-static int toml_value_depth(QwTomlParser *parser, QwDataValue *value,
-                            QwDataValueKind kind, size_t depth)
-{
-    return toml_new_value(parser, value, kind, depth);
-}
-
 static int toml_json_number_valid(const char *text, size_t size)
 {
     size_t i = 0u;

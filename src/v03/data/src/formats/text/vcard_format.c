@@ -171,14 +171,6 @@ static void *vcard_tree_reallocate(QwVCardParser *parser, void *memory,
     return grown;
 }
 
-static void vcard_tree_release(QwVCardParser *parser, void *memory, size_t size)
-{
-    if (!memory) return;
-    free(memory);
-    if (parser->document && size <= parser->document->allocation_bytes)
-        parser->document->allocation_bytes -= size;
-}
-
 static int vcard_new_value(QwVCardParser *parser, QwDataValue *value,
                            QwDataValueKind kind, size_t depth)
 {
