@@ -2,6 +2,8 @@
  * RFC 3339 dates and times, and number normalisation for the IR. */
 
 #include <stdint.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
