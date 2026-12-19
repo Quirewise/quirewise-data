@@ -15,47 +15,47 @@ struct QwSource;
 typedef int (*QwFormatProbeFn)(const void *data, size_t size);
 typedef int (*QwFormatDecodeDocumentFn)(const void *data,
                                         size_t size,
-                                        const QwConvertOptions *options,
+                                        const QwLegacyConvertOptions *options,
                                         QwPageDocument *out_document,
                                         QwConvertReport *report);
 typedef int (*QwFormatDecodeLayoutFn)(const void *data,
                                       size_t size,
                                       QwInputFormat input_format,
-                                      const QwConvertOptions *options,
+                                      const QwLegacyConvertOptions *options,
                                       QwLayoutDocument *out_document,
                                       QwConvertReport *report);
 typedef int (*QwFormatDecodeAudioFn)(const struct QwSource *source,
                                      QwInputFormat input_format,
-                                     const QwConvertOptions *options,
+                                     const QwLegacyConvertOptions *options,
                                      QwAudioDocument *out_document,
                                      QwConvertReport *report);
 typedef int (*QwFormatDecodeSpreadsheetFn)(const void *data,
                                            size_t size,
                                            QwInputFormat input_format,
-                                           const QwConvertOptions *options,
+                                           const QwLegacyConvertOptions *options,
                                            struct QwSpreadsheetDocument *out_document,
                                            QwConvertReport *report);
 typedef int (*QwFormatDecodeSubtitleFn)(const void *data,
                                         size_t size,
                                         QwInputFormat input_format,
-                                        const QwConvertOptions *options,
+                                        const QwLegacyConvertOptions *options,
                                         QwSubtitleDocument *out_document,
                                         QwConvertReport *report);
 typedef int (*QwFormatDecodeDataFn)(const void *data,
                                     size_t size,
                                     QwInputFormat input_format,
-                                    const QwConvertOptions *options,
+                                    const QwLegacyConvertOptions *options,
                                     QwDataDocument *out_document,
                                     QwConvertReport *report);
 typedef int (*QwFormatPdfTransformFn)(const void *data,
                                       size_t size,
-                                      const QwConvertOptions *options,
+                                      const QwLegacyConvertOptions *options,
                                       uint8_t **out_pdf,
                                       size_t *out_size,
                                       QwConvertReport *report);
 typedef int (*QwFormatPathProbeFn)(const char *path);
 typedef int (*QwFormatDecodeDocumentPathFn)(const char *path,
-                                           const QwConvertOptions *options,
+                                           const QwLegacyConvertOptions *options,
                                            QwPageDocument *out_document,
                                            QwConvertReport *report);
 

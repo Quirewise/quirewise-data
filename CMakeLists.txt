@@ -73,6 +73,32 @@ else()
         -Wshadow -Wstrict-prototypes -Wmissing-prototypes)
 endif()
 
+include(CMakePackageConfigHelpers)
+install(TARGETS quirewise_data EXPORT QuirewiseDataTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    PATTERN "internal" EXCLUDE)
+install(FILES LICENSE README.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseData")
+install(EXPORT QuirewiseDataTargets
+    FILE QuirewiseDataTargets.cmake
+    NAMESPACE Quirewise::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseData")
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/QuirewiseDataConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseDataConfig.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseData")
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseDataConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion)
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseDataConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseDataConfigVersion.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseData")
+
 if(BUILD_TESTING)
     function(qw_data_test name source)
         add_executable(${name} ${source})
@@ -89,4 +115,3 @@ if(BUILD_TESTING)
     qw_data_test(quirewise_data_yaml_anchor_test tests/yaml_anchor_test.c)
     qw_data_test(quirewise_data_yaml_tag_test tests/yaml_tag_test.c)
 endif()
-

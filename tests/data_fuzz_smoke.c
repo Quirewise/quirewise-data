@@ -1,7 +1,7 @@
 #include <quirewise/data/internal/data.h>
 #include <quirewise/data/internal/docbook.h>
 #include <quirewise/data/internal/opml.h>
-#include <quirewise/data/internal/xml.h>
+#include <quirewise/data/xml.h>
 
 #include <stdint.h>
 #include <stdio.h>

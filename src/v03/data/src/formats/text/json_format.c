@@ -628,7 +628,7 @@ static int json_probe(const void *input, size_t size)
 #ifndef QUIREWISE_DATA_STANDALONE_DATA_PARSER
 static int json_convert_to_pdf(const void *input,
                                size_t size,
-                               const QwConvertOptions *options,
+                               const QwLegacyConvertOptions *options,
                                uint8_t **out_pdf,
                                size_t *out_size,
                                QwConvertReport *report)
@@ -799,7 +799,7 @@ static int jsonl_probe(const void *input, size_t size)
 #ifndef QUIREWISE_DATA_STANDALONE_DATA_PARSER
 static int jsonl_convert_to_pdf(const void *input,
                                 size_t size,
-                                const QwConvertOptions *options,
+                                const QwLegacyConvertOptions *options,
                                 uint8_t **out_pdf,
                                 size_t *out_size,
                                 QwConvertReport *report)
@@ -887,7 +887,7 @@ failure:
 
 static int json_open_data(const void *input, size_t size,
                           QwInputFormat input_format,
-                          const QwConvertOptions *options,
+                          const QwLegacyConvertOptions *options,
                           QwDataDocument *out_document,
                           QwConvertReport *report)
 {
@@ -898,7 +898,7 @@ static int json_open_data(const void *input, size_t size,
 
 static int jsonl_open_data(const void *input, size_t size,
                            QwInputFormat input_format,
-                           const QwConvertOptions *options,
+                           const QwLegacyConvertOptions *options,
                            QwDataDocument *out_document,
                            QwConvertReport *report)
 {
@@ -1034,7 +1034,7 @@ static int json_write_value(QwJsonBuffer *buffer, const QwDataValue *value,
 
 static int json_data_write_document(const QwDataDocument *document,
                                     QwOutputFormat output_format,
-                                    const QwConvertOptions *options,
+                                    const QwLegacyConvertOptions *options,
                                     uint8_t **out_data, size_t *out_size,
                                     QwConvertReport *report)
 {

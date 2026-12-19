@@ -1,0 +1,28 @@
+{
+ "schema_version": "1.0",
+ "description": "Quirewise corpus owned by quirewise-data.",
+ "entries": [
+  {
+   "id": "data-json-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "15e1e30bb58b9d29999c0efa8b0d800e7d91ed766e665d7c3e34fed8e3ce8c18",
+   "size": 33,
+   "format": "json",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 data provider: small nested JSON object",
+   "path": "tests/fixtures/ci/data/basic.json",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "json",
+     "yaml",
+     "toml"
+    ]
+   }
+  }
+ ]
+}

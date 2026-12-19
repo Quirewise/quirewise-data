@@ -860,7 +860,7 @@ static int docbook_render_block(DocBookRenderer *renderer,
 
 static int docbook_open_layout(const void *input, size_t size,
                                QwInputFormat input_format,
-                               const QwConvertOptions *options,
+                               const QwLegacyConvertOptions *options,
                                QwLayoutDocument *out_document,
                                QwConvertReport *report)
 {

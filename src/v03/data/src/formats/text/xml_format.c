@@ -1096,7 +1096,7 @@ static int xml_write_element(QwXmlOutput *output, const QwDataValue *element,
 
 static int xml_write_document(const QwDataDocument *document,
                               QwOutputFormat output_format,
-                              const QwConvertOptions *options,
+                              const QwLegacyConvertOptions *options,
                               uint8_t **out_data, size_t *out_size,
                               QwConvertReport *report)
 {
@@ -1202,7 +1202,7 @@ static int xml_path_probe(const char *path)
 
 static int xml_open_data(const void *input, size_t size,
                          QwInputFormat input_format,
-                         const QwConvertOptions *options,
+                         const QwLegacyConvertOptions *options,
                          QwDataDocument *out_document,
                          QwConvertReport *report)
 {

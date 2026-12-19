@@ -75,7 +75,7 @@ int qwdata_writer_registry_validate(char *error, size_t error_capacity)
 
 int qwdata_generic_write_data_document_to_format(const QwDataDocument *document,
                                      QwOutputFormat output_format,
-                                     const QwConvertOptions *options,
+                                     const QwLegacyConvertOptions *options,
                                      uint8_t **out_data, size_t *out_size,
                                      QwConvertReport *report)
 {

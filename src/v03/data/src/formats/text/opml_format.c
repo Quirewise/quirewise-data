@@ -386,7 +386,7 @@ cleanup:
 #ifndef QUIREWISE_DATA_STANDALONE_OPML_PARSER
 static int opml_open_layout(const void *input, size_t input_size,
                             QwInputFormat input_format,
-                            const QwConvertOptions *options,
+                            const QwLegacyConvertOptions *options,
                             QwLayoutDocument *out_document,
                             QwConvertReport *report)
 {

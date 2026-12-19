@@ -11,81 +11,32 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      WORKSPACE_TOKEN: ${{ secrets.WORKSPACE_TOKEN }}
-      OWNER: ${{ github.repository_owner }}
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           path: workspace/libraries/quirewise-data
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
       - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
-
-      - name: Checkout workspace dependencies
+        run: sudo apt-get update && sudo apt-get install -y ninja-build python3-jsonschema
+      - name: Build against the public dependency set
+        shell: bash
         run: |
           set -euo pipefail
-          mkdir -p workspace/libraries
-          clone() {
-            repo="$1"
-            dest="workspace/libraries/$repo"
-            if [ -d "$dest" ]; then return 0; fi
-            if [ -n "${WORKSPACE_TOKEN:-}" ]; then
-              if git clone --depth 1 "https://x-access-token:${WORKSPACE_TOKEN}@github.com/${OWNER}/$repo.git" "$dest"; then
-                return 0
-              fi
-              rm -rf "$dest"
-            fi
-            if git clone --depth 1 "https://github.com/${OWNER}/$repo.git" "$dest"; then
-              return 0
-            fi
-            echo "warning: cannot clone $repo; continuing without it" >&2
-            rm -rf "$dest"
-            return 0
-          }
-          for repo in quirewise-crypto quirewise-charset quirewise-jbig2 quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-png quirewise-jp2 quirewise-types quirewise-deflate quirewise-lzma quirewise-core quirewise-txt quirewise-pdf quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg quirewise-archive quirewise-data quirewise-vector quirewise-media quirewise-xps quirewise-cli quirewise-conformance; do
-            clone "$repo"
+          root="$PWD/workspace/libraries"
+          args=()
+          for dep in archive av1 bzip2 ccitt charset cli core crypto deflate ebook heif hevc image jbig2 jp2 jpeg jxl lzma media office page pdf pdf-sdk pixel png tiff txt types vector webp xps; do
+            dest="$root/quirewise-$dep"
+            git clone -q --depth=1 "https://github.com/Quirewise/quirewise-$dep.git" "$dest"
+            var="${dep^^}"
+            args+=("-DQUIREWISE_${var//-/_}_SOURCE_DIR=$dest")
           done
-
-      - name: Configure quirewise-data
-        run: |
-          cmake -S "workspace/libraries/quirewise-data" -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DQUIREWISE_CORE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-core" \
-            -DQUIREWISE_JBIG2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jbig2" \
-            -DQUIREWISE_CCITT_SOURCE_DIR="$PWD/workspace/libraries/quirewise-ccitt" \
-            -DQUIREWISE_JPEG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jpeg" \
-            -DQUIREWISE_BZIP2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-bzip2" \
-            -DQUIREWISE_PNG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-png" \
-            -DQUIREWISE_JP2_SOURCE_DIR="$PWD/workspace/libraries/quirewise-jp2" \
-            -DQUIREWISE_CHARSET_SOURCE_DIR="$PWD/workspace/libraries/quirewise-charset" \
-            -DQUIREWISE_CRYPTO_SOURCE_DIR="$PWD/workspace/libraries/quirewise-crypto" \
-            -DQUIREWISE_TYPES_SOURCE_DIR="$PWD/workspace/libraries/quirewise-types" \
-            -DQUIREWISE_DEFLATE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-deflate" \
-            -DQUIREWISE_LZMA_SOURCE_DIR="$PWD/workspace/libraries/quirewise-lzma" \
-            -DQUIREWISE_TXT_SOURCE_DIR="$PWD/workspace/libraries/quirewise-txt" \
-            -DQUIREWISE_PDF_SOURCE_DIR="$PWD/workspace/libraries/quirewise-pdf" \
-            -DQUIREWISE_OFFICE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-office" \
-            -DQUIREWISE_EBOOK_SOURCE_DIR="$PWD/workspace/libraries/quirewise-ebook" \
-            -DQUIREWISE_IMAGE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-image" \
-            -DQUIREWISE_PAGE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-page" \
-            -DQUIREWISE_PDG_SOURCE_DIR="$PWD/workspace/libraries/quirewise-pdg" \
-            -DQUIREWISE_ARCHIVE_SOURCE_DIR="$PWD/workspace/libraries/quirewise-archive" \
-            -DQUIREWISE_DATA_SOURCE_DIR="$PWD/workspace/libraries/quirewise-data" \
-            -DQUIREWISE_VECTOR_SOURCE_DIR="$PWD/workspace/libraries/quirewise-vector" \
-            -DQUIREWISE_MEDIA_SOURCE_DIR="$PWD/workspace/libraries/quirewise-media" \
-            -DQUIREWISE_XPS_SOURCE_DIR="$PWD/workspace/libraries/quirewise-xps" \
-            -DQUIREWISE_CLI_SOURCE_DIR="$PWD/workspace/libraries/quirewise-cli"
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
+          export CMAKE_PREFIX_PATH="$PWD/prefix"
+          for dep in av1 hevc heif; do
+            cmake -S "$root/quirewise-$dep" -B "dep-$dep" -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+            cmake --build "dep-$dep" --parallel 3
+            cmake --install "dep-$dep" --prefix "$CMAKE_PREFIX_PATH"
+          done
+          cmake -S "$root/quirewise-data" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "${args[@]}"
+          cmake --build build --parallel 3
+          ctest --test-dir build --no-tests=error --output-on-failure

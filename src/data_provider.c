@@ -312,7 +312,7 @@ static int qw_data_write_as(const QwDocument *document,
          QW_VIEW_MASK(QW_VIEW_FLOW), QW_FEATURE_TEXT, QW_TIER_T2,             \
          QW_QUALITY_B, qw_data_write_##name},                                 \
         {0, 0, 0, 0, 0, 0, 0},                                                \
-        {"conformance/data", NULL, 0, "reports/data.json"}, NULL, 0};
+        {"corpus/quirewise-data/data@1.0", NULL, 0, "reports/quirewise-data/data.json"}, NULL, 0};
 
 QW_DATA_WRITE_PROVIDER(json, "json", "json")
 QW_DATA_WRITE_PROVIDER(jsonl, "jsonl", "jsonl")
@@ -332,7 +332,7 @@ static const QwProvider qw_data_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FLOW), QW_VIEW_MASK(QW_VIEW_FLOW), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/data", NULL, 0, "reports/data.json"},
+    {"corpus/quirewise-data/data@1.0", NULL, 0, "reports/quirewise-data/data.json"},
     NULL,
     0};
 

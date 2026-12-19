@@ -82,7 +82,7 @@ const QwDataValue *qwdata_object_find(const QwDataValue *value,
  */
 QwDataStatus qwdata_write_document(const QwDataDocument *document,
                                     QwOutputFormat output_format,
-                                    const QwConvertOptions *options,
+                                    const QwLegacyConvertOptions *options,
                                     uint8_t **out_data, size_t *out_size,
                                     QwConvertReport *report);
 

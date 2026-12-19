@@ -3,7 +3,8 @@
 Structured-data provider for Quirewise: JSON, JSONL, YAML, TOML, VCF, XML, OPML and IPYNB.
 
 CMake target: `Quirewise::Data`
-Public header: `quirewise/data/data.h`
+Public provider header: `quirewise/data/data.h`
+Public XML tree API: `quirewise/data/xml.h`
 
 ## Build
 

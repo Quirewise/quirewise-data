@@ -1,0 +1,10 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(QuirewiseCore CONFIG)
+find_dependency(QuirewiseTypes CONFIG)
+find_dependency(QuirewiseCharset CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/QuirewiseDataTargets.cmake")
+
+check_required_components(QuirewiseData)
